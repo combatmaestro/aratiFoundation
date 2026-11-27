@@ -117,7 +117,8 @@ boundaries rather than adding it to the whole page.
 -------------------------------------
 
 Clicking any Talk to our team / callback button opens the shared native dialog.
-The browser checks the name, phone format, preferred callback time, and contact
+The browser checks the name, phone format, one of the three service-area states
+(Odisha, Jharkhand, or Chhattisgarh), preferred callback time, and contact
 consent. Submitting the prototype displays a clear "not sent" message. Values
 are not posted, emailed, or stored. Do not enter real contact details into it.
 

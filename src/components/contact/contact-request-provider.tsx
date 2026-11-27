@@ -23,10 +23,12 @@ export function ContactRequestProvider({
   children: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [statusMessage, setStatusMessage] = useState("");
 
   function openContactRequest() {
     setStatusMessage("");
+    formRef.current?.reset();
     const dialog = dialogRef.current;
 
     if (dialog && !dialog.open) {
@@ -36,6 +38,7 @@ export function ContactRequestProvider({
 
   function closeContactRequest() {
     dialogRef.current?.close();
+    formRef.current?.reset();
     setStatusMessage("");
   }
 
@@ -56,10 +59,14 @@ export function ContactRequestProvider({
     <ContactRequestContext.Provider value={{ openContactRequest }}>
       {children}
       <dialog
+        aria-describedby="contact-dialog-description contact-dialog-notice"
         aria-labelledby="contact-dialog-title"
         className="contact-dialog"
         onClick={handleBackdropClick}
-        onClose={() => setStatusMessage("")}
+        onClose={() => {
+          formRef.current?.reset();
+          setStatusMessage("");
+        }}
         ref={dialogRef}
       >
         <div className="dialog-heading">
@@ -77,13 +84,15 @@ export function ContactRequestProvider({
           </button>
         </div>
 
-        <p className="dialog-intro">
+        <p className="dialog-intro" id="contact-dialog-description">
           Share the best way to reach you. No treatment details are needed.
         </p>
 
-        <p className="form-notice">This callback form is not active yet.</p>
+        <p className="form-notice" id="contact-dialog-notice">
+          Callback requests aren&apos;t available yet.
+        </p>
 
-        <form className="callback-form" onSubmit={handleSubmit}>
+        <form className="callback-form" onSubmit={handleSubmit} ref={formRef}>
           <div className="form-fields">
             <label className="form-field" htmlFor="callback-name">
               Your name
@@ -112,6 +121,23 @@ export function ContactRequestProvider({
                 title="Enter 8 to 15 digits, with an optional leading plus sign."
                 type="tel"
               />
+            </label>
+
+            <label className="form-field" htmlFor="callback-state">
+              State
+              <select
+                defaultValue=""
+                id="callback-state"
+                name="state"
+                required
+              >
+                <option disabled value="">
+                  Choose your state
+                </option>
+                <option value="odisha">Odisha</option>
+                <option value="jharkhand">Jharkhand</option>
+                <option value="chhattisgarh">Chhattisgarh</option>
+              </select>
             </label>
 
             <label
