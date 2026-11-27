@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactRequestProvider } from "@/components/contact/contact-request-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ContactRequestProvider>{children}</ContactRequestProvider>
+      </body>
     </html>
   );
 }

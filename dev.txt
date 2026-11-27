@@ -1,0 +1,176 @@
+ARATI REHAB CENTRE - DEVELOPER GUIDE
+====================================
+
+This file is a practical map of the project. Update it when the structure or
+the way data moves changes.
+
+
+1. START THE PROJECT
+--------------------
+
+Install dependencies once:
+  npm install
+
+Start the local development server:
+  npm run dev
+
+Open the local address printed in the terminal (usually http://localhost:3000).
+To use port 3002:
+  npm run dev -- --port 3002
+
+Before pushing a change, run:
+  npm run lint
+  npm run build
+
+If running the development server and production build at the same time causes
+errors from generated files in .next, stop the dev server with Ctrl+C, run the
+build, and restart the dev server afterward.
+
+Vercel builds and hosts the live Next.js app. A successful push to the connected
+production branch triggers a new deployment. Local changes are not live until
+they are committed and pushed.
+
+
+2. FOLDER MAP
+-------------
+
+.
+|-- public/                       Static files served as-is (logos, photos)
+|-- src/
+|   |-- app/
+|   |   |-- layout.tsx            Shared HTML shell and SEO metadata
+|   |   |-- page.tsx              Route entry point for /
+|   |   `-- globals.css           Shared design tokens and responsive styles
+|   |-- components/
+|   |   |-- contact/              Callback dialog, provider, and open button
+|   |   `-- site/                 Reusable visual pieces of the public website
+|   `-- content/
+|       `-- home.ts               Typed homepage content (services and steps)
+|-- dev.txt                      This learning and architecture guide
+|-- package.json                 Commands and installed packages
+`-- tsconfig.json                TypeScript rules and @/* import alias
+
+The src/app folder is special to Next.js: folders and special files like
+page.tsx and layout.tsx define URL routes and shared layouts. A folder under
+src/components is ordinary application code; its name does not create a URL.
+
+
+3. WHAT EACH LAYER DOES
+----------------------
+
+ROUTE: src/app/page.tsx
+This is the file Next.js loads for the homepage URL /. Keep it focused on
+composing page sections in their intended order. It should not become a home
+for every card's markup, all copy, database code, or global styling.
+
+LAYOUT AND SEO: src/app/layout.tsx
+The root layout wraps every route. Its metadata describes the page to browsers
+and search engines; the html lang value tells them the primary language.
+It also mounts ContactRequestProvider once so any page section can open the
+same callback dialog. Route-specific pages can later define their own metadata.
+
+COMPONENTS: src/components/site/
+Each component owns the markup for one meaningful part of the page, such as
+the site header, hero, support cards, family section, contact section, or
+footer. Keep components presentational where possible: they receive content
+as props and render it. This makes the data they need visible at the call site
+and avoids hiding content dependencies.
+
+CONTENT: src/content/home.ts
+This file stores copy that is rendered by components. The TypeScript types
+describe the fields each support service and journey step must have. Edit the
+copy here rather than copying and changing the same markup in multiple places.
+
+STYLES: src/app/globals.css
+This is the shared visual system: CSS variables, component classes, responsive
+layouts, focus styles, and reduced-motion behavior. Reuse existing variables
+and class patterns before introducing new colors or one-off styles.
+The current visual direction uses a pale green utility strip, white navigation,
+a deep forest-green hero, and orange action buttons. The look is inspired by
+the supplied reference site's broad visual language, but Arati's copy, branding,
+and abstract artwork are original.
+
+INTERACTIVE CONTACT UI: src/components/contact/
+ContactRequestProvider is the single client-side owner of the native dialog.
+TalkToTeamButton reads its open action from React context. Header, hero, and
+other sections can use the same button without each rendering a separate form.
+The page's mostly static sections remain Server Components.
+
+
+4. HOW THE HOMEPAGE DATA MOVES TODAY
+------------------------------------
+
+1. A visitor requests the / URL from the deployed site or local server.
+2. Next.js matches / to src/app/page.tsx.
+3. page.tsx imports services and journeySteps from src/content/home.ts.
+4. page.tsx passes those arrays to SupportSection and ApproachSection as props.
+5. The sections map over the arrays and produce semantic HTML for each item.
+6. Next.js renders the page on the server and sends HTML to the browser.
+
+The page sections are Server Components by default. Only the contact provider,
+its button, and dialog need client-side JavaScript for opening, closing, and
+showing the prototype status. Keep "use client" at these small interactive
+boundaries rather than adding it to the whole page.
+
+
+5. HOW THE CALLBACK FORM WORKS TODAY
+-------------------------------------
+
+Clicking any Talk to our team / callback button opens the shared native dialog.
+The browser checks the name, phone format, preferred callback time, and contact
+consent. Submitting the prototype displays a clear "not sent" message. Values
+are not posted, emailed, or stored. Do not enter real contact details into it.
+
+
+6. HOW A CONNECTED CALLBACK REQUEST SHOULD MOVE
+-----------------------------------------------
+
+After public contact details, privacy wording, and secure storage are decided,
+connect the form with this flow:
+
+Visitor's browser
+    -> submits minimal contact fields to a Next.js route handler
+    -> server validates and normalizes the request
+    -> server stores only details needed for staff follow-up
+    -> server returns an explicit success or error response
+    -> browser shows the matching confirmation or error
+    -> authenticated staff inbox reads and updates the request
+
+The browser must never connect directly to the database or receive secret
+credentials. Keep secrets in server-only environment variables configured in
+Vercel, not in source files or variables prefixed NEXT_PUBLIC_. Do not collect
+medical history or sensitive treatment details in a general marketing form.
+
+Appointment enquiries can initially request a preferred callback time, with
+staff confirming availability manually. Donations should use a trusted
+payment provider; this application should not store card details.
+
+
+7. DESIGN AND CHANGE GUIDELINES
+-------------------------------
+
+- Keep route files small and put page-specific visual sections in components.
+- Pass data into a component through typed props instead of relying on hidden
+  global state.
+- Keep content separate from markup when the same pattern repeats (for example
+  service cards and journey steps).
+- Prefer semantic HTML, descriptive headings, accessible names, and visible
+  keyboard focus.
+- Keep forms minimal, explain how submissions are handled, and show a real
+  error or success state only when the server confirms the outcome.
+- Preserve responsive behavior and reduced-motion support when changing CSS.
+- Never claim a form was submitted or a service is available until the backend
+  and real operational details support that claim.
+- Run lint and production build checks after structural changes.
+
+
+8. NEXT MILESTONES
+------------------
+
+1. Confirm public contact details, exact centre locations, and approved copy.
+2. Complete marketing pages and SEO metadata using the real domain and verified
+   location information.
+3. Connect the callback prototype to a validated, privacy-conscious server route.
+4. Add staff authentication and a protected enquiry inbox.
+5. Connect donations through the chosen payment provider.
+6. Add reviewed Odia and Hindi translations.
